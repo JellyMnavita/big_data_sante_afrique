@@ -1,5 +1,7 @@
 # Runbook Ubuntu — Observatoire Santé Afrique
 
+> **Version designée PDF :** [`RUNBOOK-UBUNTU.pdf`](./RUNBOOK-UBUNTU.pdf)
+
 Guide opérationnel pour **lancer**, **déployer** et **valider** le projet depuis **Ubuntu** (dual-boot).  
 Docker tourne sur Ubuntu ; ce runbook est la procédure de référence pour la soutenance et le test à blanc.
 

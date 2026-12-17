@@ -15,7 +15,7 @@ Comment industrialiser les données ouvertes OWID pour fournir aux décideurs sa
 Voir la [fiche de cadrage](docs/fiche-cadrage.md), le [diagramme d'architecture](docs/architecture.md),
 le [rapport PDF](docs/rapport-projet-observatoire-sante-afrique.pdf), la
 [présentation PPTX](docs/presentation-capstone.pptx) et le
-**[runbook Ubuntu (déploiement + tests)](docs/RUNBOOK-UBUNTU.md)**.
+**[runbook Ubuntu PDF](docs/RUNBOOK-UBUNTU.pdf)** ([version Markdown](docs/RUNBOOK-UBUNTU.md)).
 
 ---
 
@@ -52,7 +52,7 @@ OWID CSV ──► Kestra DAG ──► GCS Parquet (Bronze)
 
 ## Démarrage rapide
 
-> **Ubuntu (dual-boot / Docker)** : suivre intégralement [`docs/RUNBOOK-UBUNTU.md`](docs/RUNBOOK-UBUNTU.md)
+> **Ubuntu (dual-boot / Docker)** : suivre le **[runbook PDF](docs/RUNBOOK-UBUNTU.pdf)**
 > (installation, déploiement Cloud, Kestra, dbt, Streamlit, checklist de tests).
 
 ### 1. Cloner et configurer
