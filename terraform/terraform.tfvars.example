@@ -1,0 +1,6 @@
+project_id        = "your-gcp-project-id"
+region            = "europe-west1"
+location          = "EU"
+bucket_name       = "upc-sante-afrique-datalake-VOTRE-SUFFIXE"
+dataset_raw       = "sante_afrique_raw"
+dataset_analytics = "sante_afrique_analytics"

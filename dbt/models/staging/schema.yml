@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_owid_covid
+    description: "Vue Silver — typage et flags d'agrégats OWID"
+    columns:
+      - name: iso_code
+        description: Code pays / agrégat
+        tests:
+          - not_null
+      - name: report_date
+        description: Date de l'observation
+        tests:
+          - not_null
+      - name: location
+        tests:
+          - not_null
+      - name: is_aggregate
+        description: True si ligne OWID agrégée (continent/monde)

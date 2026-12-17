@@ -1,0 +1,68 @@
+id: ingest_owid_daily
+namespace: upc.sante.afrique
+description: |
+  DAG quotidien — télécharge OWID COVID, écrit Parquet Bronze (GCS),
+  charge BigQuery raw, puis exécute dbt run + dbt test.
+  Idempotent: WRITE_TRUNCATE sur la table raw + overwrite latest Parquet.
+
+labels:
+  project: observatoire-sante-afrique
+  layer: ingestion
+
+inputs:
+  - id: skip_cloud
+    type: BOOLEAN
+    defaults: false
+    description: Si true, écrit uniquement le Parquet local (dev sans GCP)
+
+tasks:
+  - id: log_start
+    type: io.kestra.plugin.core.log.Log
+    message: "Démarrage ingestion OWID — Observatoire Santé Afrique"
+
+  - id: ingest_python
+    type: io.kestra.plugin.scripts.python.Commands
+    description: Exécute le module d'ingestion batch
+    containerImage: python:3.11-slim
+    beforeCommands:
+      - pip install --quiet pandas pyarrow gcsfs google-cloud-storage google-cloud-bigquery python-dotenv pyyaml requests
+    namespaceFiles:
+      - orchestration/**
+      - .env
+      - credentials/**
+    env:
+      GOOGLE_APPLICATION_CREDENTIALS: "{{ workingDir }}/credentials/gcp-sa.json"
+    commands:
+      - |
+        if [ "{{ inputs.skip_cloud }}" = "true" ]; then
+          python -m orchestration.ingest_owid --local-only
+        else
+          python -m orchestration.ingest_owid
+        fi
+
+  - id: dbt_run
+    type: io.kestra.plugin.scripts.python.Commands
+    description: Transformations dbt (staging + marts)
+    containerImage: python:3.11-slim
+    beforeCommands:
+      - pip install --quiet dbt-bigquery python-dotenv
+    namespaceFiles:
+      - dbt/**
+      - .env
+      - credentials/**
+    env:
+      GOOGLE_APPLICATION_CREDENTIALS: "{{ workingDir }}/credentials/gcp-sa.json"
+      DBT_PROFILES_DIR: "{{ workingDir }}/dbt"
+    commands:
+      - cd dbt && dbt deps --profiles-dir . && dbt run --profiles-dir . && dbt test --profiles-dir .
+
+  - id: log_success
+    type: io.kestra.plugin.core.log.Log
+    message: "Pipeline end-to-end OK (ingest + dbt)"
+
+triggers:
+  - id: schedule_daily
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 6 * * *"
+    disabled: true
+    description: Activer en production (06:00 UTC chaque jour)

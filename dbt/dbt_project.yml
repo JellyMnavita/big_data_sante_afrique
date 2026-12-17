@@ -1,0 +1,32 @@
+name: "sante_afrique"
+version: "1.0.0"
+config-version: 2
+profile: "sante_afrique"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  sante_afrique:
+    staging:
+      +schema: staging
+      +materialized: view
+      +docs:
+        node_color: "#CD7F32"
+    marts:
+      +schema: marts
+      +materialized: table
+      +docs:
+        node_color: "#FFD700"
+
+vars:
+  africa_focus: true
+  rdc_iso: "COD"

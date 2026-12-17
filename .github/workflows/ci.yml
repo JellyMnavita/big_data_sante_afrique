@@ -1,0 +1,51 @@
+name: CI — qualité pipeline
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  lint-structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier arborescence obligatoire
+        run: |
+          test -f docker-compose.yml
+          test -f terraform/main.tf
+          test -f terraform/variables.tf
+          test -f terraform/outputs.tf
+          test -f dbt/dbt_project.yml
+          test -f dbt/models/marts/fact_epidemic_daily.sql
+          test -f orchestration/ingest_owid.py
+          test -f orchestration/kestra/ingest_owid_daily.yml
+          test -f dashboard/app.py
+          test -f .env.example
+          test -f README.md
+          test ! -f .env
+          echo "Structure OK"
+
+      - name: Interdire secrets commités
+        run: |
+          if git grep -nE 'BEGIN PRIVATE KEY' -- ':!.github/**' ':!credentials/README.md' ; then
+            echo "Possible secret détecté" && exit 1
+          fi
+          if test -f credentials/gcp-sa.json ; then
+            echo "credentials/gcp-sa.json ne doit pas être versionné" && exit 1
+          fi
+          echo "Aucun secret évident"
+
+  python-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Vérifier syntaxe Python
+        run: |
+          python -m py_compile orchestration/ingest_owid.py
+          python -m py_compile dashboard/app.py
+          echo "Syntaxe Python OK"

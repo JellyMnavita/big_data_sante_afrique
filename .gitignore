@@ -1,0 +1,64 @@
+# Secrets & credentials
+.env
+*.json
+!package.json
+!dbt/packages.yml
+!**/schema.yml
+service-account*.json
+*-key.json
+gcp-credentials.json
+credentials/*
+!credentials/README.md
+
+# Exam guide PDF (local only)
+guide-examen*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data (local caches — raw data lives in GCS)
+data/raw/
+data/processed/
+*.parquet
+!docs/**/*.parquet
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfvars
+!terraform/terraform.tfvars.example
+terraform/crash.log
+terraform/override.tf
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Docker / Kestra volumes
+kestra-data/
+.kestra/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
