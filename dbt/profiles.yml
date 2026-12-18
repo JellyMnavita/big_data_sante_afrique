@@ -1,13 +1,11 @@
-# Profil dbt — valeurs lues depuis les variables d'environnement
-# Ne pas y mettre de secrets en clair.
-sante_afrique:
+telecom_afrique:
   target: dev
   outputs:
     dev:
       type: bigquery
       method: service-account
       project: "{{ env_var('GCP_PROJECT_ID') }}"
-      dataset: "{{ env_var('BQ_DATASET_ANALYTICS', 'sante_afrique_analytics') }}"
+      dataset: "{{ env_var('BQ_DATASET_ANALYTICS', 'telecom_afrique_analytics') }}"
       location: "{{ env_var('GCP_LOCATION', 'EU') }}"
       keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
       threads: 4

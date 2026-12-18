@@ -181,7 +181,7 @@ def header_footer(canvas, doc):
     canvas.rect(0, A4[1] - 7 * mm, A4[0], 7 * mm, fill=1, stroke=0)
     canvas.setFillColor(WHITE)
     canvas.setFont("Helvetica", 7)
-    canvas.drawString(14 * mm, A4[1] - 4.8 * mm, "RUNBOOK UBUNTU  ·  Observatoire Santé Afrique")
+    canvas.drawString(14 * mm, A4[1] - 4.8 * mm, "RUNBOOK UBUNTU  ·  Télécom Afrique")
     canvas.drawRightString(A4[0] - 14 * mm, A4[1] - 4.8 * mm, "Capstone Big Data UPC 2026")
 
     canvas.setFillColor(NAVY)
@@ -226,7 +226,7 @@ def build():
         rightMargin=18 * mm,
         topMargin=16 * mm,
         bottomMargin=16 * mm,
-        title="Runbook Ubuntu — Observatoire Santé Afrique",
+        title="Runbook Ubuntu — Télécom Afrique",
         author="UPC FASI Master Big Data Analytics",
     )
     story = []
@@ -235,7 +235,7 @@ def build():
     story.append(Spacer(1, 58 * mm))
     story.append(Paragraph("RUNBOOK UBUNTU", st["CoverH"]))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph("Observatoire Santé Afrique", st["CoverS"]))
+    story.append(Paragraph("Télécom Afrique", st["CoverS"]))
     story.append(Paragraph(
         "Lancer · Déployer · Tester la plateforme Modern Data Stack<br/>"
         "Docker sur Ubuntu (dual-boot) · GCP · Kestra · dbt · Streamlit",
@@ -370,9 +370,9 @@ def build():
         "GCP_PROJECT_ID=mon-projet-gcp\n"
         "GCP_REGION=europe-west1\n"
         "GCP_LOCATION=EU\n"
-        "GCS_BUCKET_NAME=upc-sante-afrique-datalake-VOTRENOM   # unique mondial\n"
-        "BQ_DATASET_RAW=sante_afrique_raw\n"
-        "BQ_DATASET_ANALYTICS=sante_afrique_analytics\n"
+        "GCS_BUCKET_NAME=upc-telecom-afrique-datalake-VOTRENOM   # unique mondial\n"
+        "BQ_DATASET_RAW=telecom_afrique_raw\n"
+        "BQ_DATASET_ANALYTICS=telecom_afrique_analytics\n"
         "GOOGLE_APPLICATION_CREDENTIALS=./credentials/gcp-sa.json",
         W,
     ))
@@ -407,7 +407,7 @@ def build():
     ))
     story.append(Paragraph(
         "<b>Attendu :</b> outputs datalake_bucket, datasets raw + analytics, "
-        "table owid_covid_raw partitionnée (DAY) et clusterisée (continent, iso_code).",
+        "table telecom_indicators_raw partitionnée (DAY) et clusterisée (region, iso_code).",
         st["Body"],
     ))
 
@@ -417,7 +417,7 @@ def build():
         "docker compose ps\n"
         "docker compose logs -f kestra    # Ctrl+C pour quitter\n"
         "# UI : http://localhost:8080\n"
-        "# Flow : orchestration/kestra/ingest_owid_daily.yml",
+        "# Flow : orchestration/kestra/ingest_telecom_daily.yml",
         W,
     ))
 
@@ -426,13 +426,13 @@ def build():
         "source .venv/bin/activate\n"
         "set -a && source .env && set +a\n"
         'export GOOGLE_APPLICATION_CREDENTIALS="$(pwd)/credentials/gcp-sa.json"\n'
-        "python -m orchestration.ingest_owid\n"
+        "python -m orchestration.ingest_telecom\n"
         "# Démo sans Cloud :\n"
-        "python -m orchestration.ingest_owid --local-only",
+        "python -m orchestration.ingest_telecom --local-only",
         W,
     ))
     story.append(Paragraph(
-        "<b>Attendu :</b> ~400k+ lignes, Parquet local, upload gs://…/bronze/owid_covid/, "
+        "<b>Attendu :</b> ~400k+ lignes, Parquet local, upload gs://…/bronze/telecom/, "
         "load BigQuery WRITE_TRUNCATE OK.",
         st["Body"],
     ))
@@ -449,7 +449,7 @@ def build():
         W,
     ))
     story.append(Paragraph(
-        "<b>Attendu :</b> stg_owid_covid, dim_country, dim_date, fact_epidemic_daily, "
+        "<b>Attendu :</b> stg_telecom_indicators, dim_country, dim_date, fact_telecom_monthly, "
         "mart_africa_kpis + tests verts (dont présence RDC / COD).",
         st["Body"],
     ))
@@ -486,7 +486,7 @@ def build():
         "S2  Aucun .env / gcp-sa.json sur GitHub",
         "S3  .env.example présent",
         "S4  Arborescence : terraform/, dbt/, orchestration/, dashboard/, docker-compose.yml",
-        "S5  Dataset ≠ NYC Taxi (OWID COVID)",
+        "S5  Dataset ≠ NYC Taxi (World Bank ICT / Télécom)",
     ]:
         story.append(CheckRow(t, W))
     story.append(code_block(
@@ -504,7 +504,7 @@ def build():
     ]:
         story.append(CheckRow(t, W))
     story.append(code_block(
-        'bq show --format=prettyjson "${GCP_PROJECT_ID}:${BQ_DATASET_RAW}.owid_covid_raw" \\\n'
+        'bq show --format=prettyjson "${GCP_PROJECT_ID}:${BQ_DATASET_RAW}.telecom_indicators_raw" \\\n'
         "  | grep -E 'timePartitioning|clustering|field'",
         W,
     ))
@@ -520,7 +520,7 @@ def build():
     story.append(code_block(
         "bq query --use_legacy_sql=false \\\n"
         "  \"SELECT COUNT(*) n, COUNT(DISTINCT continent) c\n"
-        "   FROM \\`${GCP_PROJECT_ID}.${BQ_DATASET_RAW}.owid_covid_raw\\`\"",
+        "   FROM \\`${GCP_PROJECT_ID}.${BQ_DATASET_RAW}.telecom_indicators_raw\\`\"",
         W,
     ))
 
@@ -570,7 +570,7 @@ def build():
         'export GOOGLE_APPLICATION_CREDENTIALS="$(pwd)/credentials/gcp-sa.json"\n'
         "cd terraform && terraform init && terraform apply -auto-approve && cd ..\n"
         "docker compose up -d\n"
-        "python -m orchestration.ingest_owid\n"
+        "python -m orchestration.ingest_telecom\n"
         "cd dbt && dbt deps --profiles-dir . && dbt run --profiles-dir . \\\n"
         "  && dbt test --profiles-dir . && cd ..\n"
         "streamlit run dashboard/app.py",
@@ -596,7 +596,7 @@ def build():
         ["Problème", "Solution"],
         ["permission denied Docker", "usermod -aG docker $USER puis re-login"],
         ["Port 8080 occupé", "lsof -i :8080 ou changer le mapping compose"],
-        ["Réseau / DNS OWID", "Miroirs intégrés + fallback sample"],
+        ["Réseau / DNS World Bank", "API World Bank + fallback synthétique"],
         ["dbt debug échoue", "Chemin absolu gcp-sa.json + GCP_PROJECT_ID"],
         ["Bucket name exists", "Changer GCS_BUCKET_NAME (unique mondial)"],
         ["Streamlit sans données", "Lancer ingest (--local-only au minimum)"],
@@ -622,7 +622,7 @@ def build():
     story.append(Spacer(1, 8 * mm))
     story.append(HRFlowable(width="100%", thickness=2, color=TEAL, spaceAfter=8))
     story.append(Paragraph(
-        "<b>Observatoire Santé Afrique</b> — Runbook Ubuntu · Capstone UPC FASI 2026<br/>"
+        "<b>Télécom Afrique</b> — Runbook Ubuntu · Capstone UPC FASI 2026<br/>"
         "Terraform · Docker/Kestra · GCS · BigQuery · dbt · Streamlit",
         st["BodyL"],
     ))

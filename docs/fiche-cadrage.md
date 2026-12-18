@@ -1,75 +1,60 @@
-# Fiche de cadrage — Observatoire Santé Afrique
+# Fiche de cadrage — Télécom Afrique
 
 **Projet** : Capstone Big Data & Data Engineering — UPC FASI Master 2026  
-**Domaine** : Santé publique (cas d'usage stratégique RDC / Afrique)  
-**Dataset** : Our World in Data — COVID-19 (`owid-covid-data.csv`) — **hors NYC Taxi**
+**Domaine groupe** : **TÉLÉCOM**  
+**Dataset** : Indicateurs ICT Banque mondiale (+ KPIs marché) — **hors NYC Taxi**
+
+## Groupe
+
+| Matricule | Nom | Postnom | Prénom |
+|-----------|-----|---------|--------|
+| SI023922 | ISAMBO | ELIKA | LOUIS |
+| SI013522 | LUKALI | BUKASA | DANIEL |
+| SI004022 | MAWEJA | NAVITA | JELLY |
 
 ---
 
 ## 1. Problématique métier
 
-Les autorités sanitaires et les partenaires humanitaires en RDC ont besoin d'une **vue décisionnelle actualisable** sur la dynamique épidémique en Afrique : détection des vagues, comparaison avec les pays pairs, suivi de la couverture vaccinale et de la létalité.
-
-Les données existent en open data, mais elles ne sont pas industrialisées (pas de Data Lake, pas de tests qualité, pas de Star Schema, pas de dashboard reproductible).
+Les opérateurs et régulateurs en RDC ont besoin d’une **vue décisionnelle** sur la pénétration mobile, l’accès Internet et les écarts de marché par rapport aux pays pairs africains, pour prioriser couverture réseau et offres data.
 
 **Question centrale**  
-> Comment construire une plateforme Modern Data Stack qui transforme le flux OWID en indicateurs actionnables pour la RDC et l'Afrique centrale ?
+> Comment industrialiser les indicateurs télécom ouverts (Banque mondiale / marché) en plateforme Modern Data Stack pour éclairer les décisions d’investissement numérique en RDC ?
 
 ---
 
 ## 2. KPIs cibles
 
-| ID | KPI | Type | Usage |
-|----|-----|------|-------|
-| KPI-1 | Nouveaux cas / jour (lissé) | Temporel | Alerte vagues |
-| KPI-2 | Décès cumulés & pour 1M hab. | Catégoriel | Priorisation pays |
-| KPI-3 | Couverture vaccinale (≥1 dose / complète) | Catégoriel | Campagnes |
-| KPI-4 | Taux de létalité (CFR) | Catégoriel | Gravité |
-| KPI-5 | RDC vs pairs (Rwanda, Ouganda, Kenya, RSA) | Comparatif | Benchmarking |
+| ID | KPI | Type |
+|----|-----|------|
+| KPI-1 | Abonnements mobiles / 100 hab. (évolution) | Temporel |
+| KPI-2 | % population Internet par pays | Catégoriel |
+| KPI-3 | ARPU / broadband — comparaison marché | Catégoriel |
+| KPI-4 | RDC vs pairs régionaux | Comparatif |
+| KPI-5 | Écart mobile − Internet (opportunité data) | Dérivé |
 
 ---
 
 ## 3. Jeu de données
 
-- **Source** : https://covid.ourworldindata.org/data/owid-covid-data.csv  
-- **Licence** : CC BY 4.0 (Our World in Data)  
-- **Volume** : > 200 000 lignes, ~60+ colonnes, historique multi-années  
-- **Grain** : pays × jour  
-- **Dimension temporelle** : `date`  
-- **Catégories** : `continent`, `location`, `iso_code`  
-- **Mesures** : cas, décès, vaccinations, population, HDI, etc.
+- **Sources** : API World Bank ICT (`IT.CEL.SETS.P2`, `IT.NET.USER.ZS`, `IT.NET.BBND.P2`) + séries marché  
+- **Volume** : milliers de lignes (pays × mois), dimension temporelle + catégorielle  
+- **Grain** : pays × mois (`report_date`)  
+- **Focus** : Afrique, flag RDC (`COD`)
 
 ---
 
-## 4. Architecture (résumé)
+## 4. Architecture
 
 ```
-OWID CSV → Kestra DAG → Parquet GCS (Bronze)
-                      → BigQuery raw (partition + cluster)
-                      → dbt (Silver staging → Gold star schema)
-                      → Streamlit / Looker Studio
+World Bank / marché → Kestra → Parquet GCS (Bronze)
+                              → BigQuery raw (partition + cluster)
+                              → dbt staging / dims / fact_telecom_monthly
+                              → Streamlit
 ```
 
-Détail : voir [architecture.md](./architecture.md).
-
 ---
 
-## 5. Stack technique
+## 5. Stack
 
-| Couche | Techno |
-|--------|--------|
-| IaC | Terraform (GCS + BigQuery) |
-| Conteneurs | Docker Compose (Kestra + Postgres) |
-| Ingestion | Python (pandas + pyarrow + GCP SDK) |
-| Orchestration | Kestra (DAG déclaratif) |
-| Lake | GCS Parquet |
-| Warehouse | BigQuery |
-| Transform | dbt-bigquery |
-| BI | Streamlit (+ compatible Looker Studio) |
-
----
-
-## 6. Périmètre & hors-périmètre
-
-**In scope** : batch quotidien, Afrique focus, Star Schema, tests dbt, dashboard ≥2 viz.  
-**Out of scope** : streaming Kafka, modèles prédictifs avancés (bonus BQML possible), données cliniques nominatives.
+Terraform · Docker/Kestra · GCS · BigQuery · dbt · Streamlit

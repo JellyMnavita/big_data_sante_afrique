@@ -1,30 +1,24 @@
-# Plan capsule vidéo (5–7 minutes)
+# Plan capsule vidéo (5–7 min) — Télécom Afrique
 
-## Minute 0:00–1:00 — Contexte
-- Présenter la problématique santé / RDC
-- Montrer que le dataset n’est **pas** NYC Taxi (OWID COVID)
-- Afficher le schéma d’architecture (`docs/architecture.md`)
+## 0:00–1:00 — Contexte
+- Domaine **TÉLÉCOM**, groupe (ISAMBO, LUKALI, MAWEJA)
+- Problématique RDC / pénétration mobile & Internet
+- Dataset ≠ NYC Taxi (Banque mondiale ICT)
 
-## Minute 1:00–2:00 — Infrastructure as Code
-- Montrer `terraform/*.tf`
-- Lancer `terraform plan` / extrait de `terraform apply`
-- Montrer bucket GCS + datasets BigQuery dans la console GCP
+## 1:00–2:00 — IaC
+- `terraform/*.tf` → GCS + BigQuery `telecom_*`
+- Partition `report_date` + clustering `region, iso_code`
 
-## Minute 2:00–3:30 — Ingestion & orchestration
-- Ouvrir Kestra (`localhost:8080`) ou exécuter `python -m orchestration.ingest_owid`
-- Montrer le Parquet Bronze / table `owid_covid_raw`
-- Souligner idempotence (`WRITE_TRUNCATE` + `latest/`)
+## 2:00–3:30 — Ingestion
+- Kestra ou `python -m orchestration.ingest_telecom`
+- Bronze `gs://…/bronze/telecom/` + table `telecom_indicators_raw`
 
-## Minute 3:30–5:00 — dbt
+## 3:30–5:00 — dbt
 - `dbt run` + `dbt test`
-- Montrer Star Schema : `dim_country`, `dim_date`, `fact_epidemic_daily`
-- Capturer le lineage (`dbt docs`)
+- `dim_country`, `dim_date`, `fact_telecom_monthly`
 
-## Minute 5:00–6:30 — Dashboard
-- Lancer Streamlit
-- Viz temporelle (nouveaux cas) + catégorielle (vaccination / mortalité)
-- Insight RDC vs pays pairs
+## 5:00–6:30 — Dashboard
+- Streamlit : courbe mobile + barres Internet/ARPU + membres groupe
 
-## Minute 6:30–7:00 — Reproductibilité
-- README, `.env.example`, absence de secrets
-- Mention CI GitHub Actions + Makefile
+## 6:30–7:00 — Reproductibilité
+- README, runbook PDF, `.env.example`, zéro secret

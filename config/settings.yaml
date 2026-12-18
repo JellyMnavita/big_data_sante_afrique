@@ -1,45 +1,52 @@
 project:
-  name: observatoire-sante-afrique
-  description: "Plateforme Big Data de surveillance épidémiologique pour l'Afrique et la RDC"
-  domain: sante
+  name: telecom-afrique
+  description: "Plateforme Big Data télécoms — pénétration mobile, Internet et marché Afrique (focus RDC)"
+  domain: telecom
   university: UPC - FASI Master Big Data Analytics 2026
 
+group:
+  subject: TELECOM
+  members:
+    - matricule: SI023922
+      nom: ISAMBO
+      postnom: ELIKA
+      prenom: LOUIS
+    - matricule: SI013522
+      nom: LUKALI
+      postnom: BUKASA
+      prenom: DANIEL
+    - matricule: SI004022
+      nom: MAWEJA
+      postnom: NAVITA
+      prenom: JELLY
+
 dataset:
-  name: Our World in Data - COVID-19
-  source_url: https://covid.ourworldindata.org/data/owid-covid-data.csv
-  license: CC BY 4.0 (Our World in Data)
-  grain: country_date
-  expected_rows: "> 200000"
-  temporal_column: date
+  name: Indicateurs ICT Afrique (Banque mondiale + séries marché)
+  source: World Bank ICT / synthetic monthly telecom KPIs
+  grain: country_month
+  temporal_column: report_date
   categorical_columns:
     - iso_code
-    - continent
-    - location
+    - country_name
+    - region
   quantitative_columns:
-    - total_cases
-    - new_cases
-    - total_deaths
-    - new_deaths
-    - people_vaccinated
-    - people_fully_vaccinated
-    - population
-    - reproduction_rate
+    - mobile_subs_per_100
+    - internet_users_pct
+    - fixed_broadband_per_100
+    - arpu_usd
+    - data_traffic_pb
+    - churn_rate_pct
 
 kpis:
-  - id: kpi_new_cases_trend
-    label: "Évolution quotidienne des nouveaux cas"
+  - id: kpi_mobile_trend
+    label: "Évolution abonnements mobiles / 100 hab."
     type: temporal
-  - id: kpi_deaths_by_country
-    label: "Décès cumulés par pays (Afrique)"
+  - id: kpi_internet_by_country
+    label: "Taux d'utilisateurs Internet par pays"
     type: categorical
-  - id: kpi_vaccination_coverage
-    label: "Couverture vaccinale (au moins 1 dose)"
+  - id: kpi_arpu_market
+    label: "ARPU / broadband — comparaison marché"
     type: categorical
   - id: kpi_rdc_vs_peers
-    label: "RDC vs pays pairs (Afrique centrale)"
+    label: "RDC vs pays pairs"
     type: comparative
-
-medallion:
-  bronze: "GCS Parquet brut (owid_covid)"
-  silver: "BigQuery staging dbt (stg_)"
-  gold: "BigQuery marts (fact_ / dim_)"

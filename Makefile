@@ -1,4 +1,4 @@
-# Observatoire Santé Afrique — automatisation des cycles de vie
+# Télécom Afrique — automatisation des cycles de vie
 # Usage: make <cible>
 
 -include .env
@@ -9,7 +9,6 @@ export
 help: ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-# --- Infrastructure locale ---
 up: ## Démarre Kestra + services (docker compose)
 	docker compose up -d
 	@echo "Kestra UI: http://localhost:8080"
@@ -20,7 +19,6 @@ down: ## Arrête les conteneurs
 logs: ## Logs Kestra
 	docker compose logs -f kestra
 
-# --- Terraform (Cloud) ---
 init-terraform: ## Initialise Terraform
 	cd terraform && terraform init
 
@@ -41,9 +39,8 @@ destroy: ## Détruit les ressources Cloud (attention)
 		-var="region=$(GCP_REGION)" \
 		-var="bucket_name=$(GCS_BUCKET_NAME)"
 
-# --- Pipeline données ---
-ingest: ## Ingestion locale → Parquet → GCS → BigQuery
-	python -m orchestration.ingest_owid
+ingest: ## Ingestion télécom → Parquet → GCS → BigQuery
+	python -m orchestration.ingest_telecom
 
 dbt-deps: ## Installe les packages dbt
 	cd dbt && dbt deps
@@ -59,14 +56,10 @@ dbt-docs: ## Génère la documentation / lineage dbt
 
 pipeline: ingest dbt-run dbt-test ## Pipeline complet batch (ingest + dbt)
 
-# --- BI ---
-dashboard: ## Lance le dashboard Streamlit
+dashboard: ## Lance le dashboard Streamlit Télécom
 	streamlit run dashboard/app.py
 
-# --- Qualité / reproductibilité ---
 clone-check: ## Vérifie qu'aucun secret n'est tracké
 	@echo "Contrôle .env et credentials..."
 	@test ! -f .env || echo "OK: .env local (non versionné si gitignore actif)"
 	@git check-ignore -v .env credentials/gcp-sa.json 2>/dev/null || true
-	@echo "Structure attendue:"
-	@find . -maxdepth 2 -type d | head -40

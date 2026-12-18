@@ -1,4 +1,4 @@
-name: CI — qualité pipeline
+name: CI — qualité pipeline Télécom
 
 on:
   push:
@@ -18,9 +18,9 @@ jobs:
           test -f terraform/variables.tf
           test -f terraform/outputs.tf
           test -f dbt/dbt_project.yml
-          test -f dbt/models/marts/fact_epidemic_daily.sql
-          test -f orchestration/ingest_owid.py
-          test -f orchestration/kestra/ingest_owid_daily.yml
+          test -f dbt/models/marts/fact_telecom_monthly.sql
+          test -f orchestration/ingest_telecom.py
+          test -f orchestration/kestra/ingest_telecom_daily.yml
           test -f dashboard/app.py
           test -f .env.example
           test -f README.md
@@ -46,6 +46,6 @@ jobs:
           python-version: "3.11"
       - name: Vérifier syntaxe Python
         run: |
-          python -m py_compile orchestration/ingest_owid.py
+          python -m py_compile orchestration/ingest_telecom.py
           python -m py_compile dashboard/app.py
           echo "Syntaxe Python OK"

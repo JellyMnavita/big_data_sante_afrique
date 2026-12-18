@@ -2,22 +2,16 @@ version: 2
 
 sources:
   - name: raw
-    description: "Dataset Bronze BigQuery provisionné par Terraform"
+    description: "Dataset Bronze BigQuery — indicateurs télécom (Terraform)"
     database: "{{ env_var('GCP_PROJECT_ID') }}"
-    schema: "{{ env_var('BQ_DATASET_RAW', 'sante_afrique_raw') }}"
+    schema: "{{ env_var('BQ_DATASET_RAW', 'telecom_afrique_raw') }}"
     tables:
-      - name: owid_covid_raw
+      - name: telecom_indicators_raw
         description: >
-          Données quotidiennes COVID-19 Our World in Data.
-          Partitionnées par date, clusterisées par continent + iso_code.
+          Indicateurs ICT / marché télécom Afrique.
+          Partition report_date, cluster region + iso_code.
         columns:
           - name: iso_code
-            description: Code ISO 3166-1 alpha-3 (ou OWID_* pour agrégats)
-          - name: continent
-            description: Continent
-          - name: location
-            description: Nom du pays ou de l'agrégat
-          - name: date
-            description: Date de reporting (partition)
-            tests:
-              - not_null
+            tests: [not_null]
+          - name: report_date
+            tests: [not_null]

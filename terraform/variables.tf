@@ -16,18 +16,18 @@ variable "location" {
 }
 
 variable "bucket_name" {
-  description = "Nom globalement unique du bucket GCS (Data Lake)"
+  description = "Nom globalement unique du bucket GCS (Data Lake Télécom)"
   type        = string
 }
 
 variable "dataset_raw" {
-  description = "Dataset BigQuery pour les données brutes"
+  description = "Dataset BigQuery pour les données brutes télécom"
   type        = string
-  default     = "sante_afrique_raw"
+  default     = "telecom_afrique_raw"
 }
 
 variable "dataset_analytics" {
   description = "Dataset BigQuery pour les modèles dbt (Silver/Gold)"
   type        = string
-  default     = "sante_afrique_analytics"
+  default     = "telecom_afrique_analytics"
 }

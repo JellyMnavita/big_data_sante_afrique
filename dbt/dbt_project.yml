@@ -1,7 +1,7 @@
-name: "sante_afrique"
+name: "telecom_afrique"
 version: "1.0.0"
 config-version: 2
-profile: "sante_afrique"
+profile: "telecom_afrique"
 
 model-paths: ["models"]
 analysis-paths: ["analyses"]
@@ -15,18 +15,13 @@ clean-targets:
   - "dbt_packages"
 
 models:
-  sante_afrique:
+  telecom_afrique:
     staging:
       +schema: staging
       +materialized: view
-      +docs:
-        node_color: "#CD7F32"
     marts:
       +schema: marts
       +materialized: table
-      +docs:
-        node_color: "#FFD700"
 
 vars:
-  africa_focus: true
   rdc_iso: "COD"

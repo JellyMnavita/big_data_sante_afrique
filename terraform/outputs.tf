@@ -19,6 +19,6 @@ output "bq_dataset_analytics" {
 }
 
 output "bq_raw_table" {
-  description = "Table brute OWID (partitionnée + clusterisée)"
-  value       = "${var.project_id}.${google_bigquery_dataset.raw.dataset_id}.${google_bigquery_table.owid_covid_raw.table_id}"
+  description = "Table brute télécom (partitionnée + clusterisée)"
+  value       = "${var.project_id}.${google_bigquery_dataset.raw.dataset_id}.${google_bigquery_table.telecom_indicators_raw.table_id}"
 }

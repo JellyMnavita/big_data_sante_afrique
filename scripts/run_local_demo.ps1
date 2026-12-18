@@ -1,4 +1,4 @@
-﻿# Demo locale sans GCP — ingestion Parquet + dashboard Streamlit
+﻿# Demo locale Télécom — ingestion Parquet + dashboard Streamlit
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
@@ -8,8 +8,8 @@ if (-not (Test-Path .venv)) {
 .\.venv\Scripts\Activate.ps1
 pip install -q -r requirements.txt
 
-Write-Host "==> Ingestion OWID (local-only)" -ForegroundColor Cyan
-python -m orchestration.ingest_owid --local-only
+Write-Host "==> Ingestion Télécom (local-only)" -ForegroundColor Cyan
+python -m orchestration.ingest_telecom --local-only
 
-Write-Host "==> Dashboard Streamlit" -ForegroundColor Cyan
+Write-Host "==> Dashboard Streamlit Télécom" -ForegroundColor Cyan
 streamlit run dashboard/app.py

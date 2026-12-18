@@ -1,1 +1,1 @@
-"""Orchestration & ingestion batch pour l'Observatoire Santé Afrique."""
+"""Orchestration & ingestion batch — Télécom Afrique (UPC Capstone)."""
